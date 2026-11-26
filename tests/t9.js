@@ -34,6 +34,7 @@ const {chromium}=require('playwright');
  p=await mk();await assess(p,'backpain');await toCase(p);await openAll(p);
  await p.click('button:has-text("Agree")');await p.selectOption('#mp',{index:1});await p.fill('#md','as directed, 4 weeks');await p.click('button:has-text("Add"):near(#mq)');
  await p.selectOption('#tp',{index:1});await p.click('details:has(h3:has-text("Clinic treatment")) button:has-text("Add")');
+ await p.evaluate(()=>document.querySelectorAll('#view details').forEach(d=>d.open=true));await p.click('#exModes button:has-text("In person")');await p.fill('#ex_pul','72');
  await p.click('text=Issue prescription');
  r=await p.evaluate(()=>{const D=NC.DB,rx=D.rx[0];const n0=D.orders.length;const pr=D.products.find(x=>x.id===rx.meds[0].pid);const old=pr.status;pr.status='pending';NC.placeOrder(rx.id);const blocked=D.orders.length===n0;pr.status=old;
   const c=D.clinics.find(x=>x.status==='audited');const keep=c.status;c.status='probation';const t0=D.tbook.length;NC.bookClinic(rx.id,c.id);const cb=D.tbook.length===t0;c.status=keep;return {blocked,cb}});

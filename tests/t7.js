@@ -27,6 +27,7 @@ const {chromium}=require('playwright');
  await p.evaluate(()=>document.querySelectorAll('#view details').forEach(d=>d.open=true));
  await p.selectOption('#mp',{index:1});await p.fill('#md','as directed, 4 weeks');await p.click('button:has-text("Add"):near(#mq)');
  await p.selectOption('#tp',{index:1});await p.click('button:has-text("Add"):near(#ts)');
+ await p.evaluate(()=>document.querySelectorAll('#view details').forEach(d=>d.open=true));await p.click('#exModes button:has-text("In person")');await p.fill('#ex_pul','72');
  await p.click('text=Issue prescription');
  T('prescription issued',(await txt()).includes('Prescription issued')||await p.evaluate(()=>NC.DB.rx.length===1));
  await p.evaluate(()=>NC.setRole('patient'));await p.evaluate(()=>NC.setTab('care'));

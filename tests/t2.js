@@ -43,6 +43,7 @@ const {chromium}=require('playwright');
  await p.selectOption('#mp',{index:3});await p.fill('#md','At night, 6 weeks');await p.click('button:has-text("Add"):near(#mq)');
  await p.selectOption('#tp',{index:2});await p.click('details:has(h3:has-text("Clinic treatment")) button:has-text("Add")');
  await p.fill('textarea','Regular meals, sleep before 10:30');
+ await p.evaluate(()=>document.querySelectorAll('#view details').forEach(d=>d.open=true));await p.click('#exModes button:has-text("In person")');await p.fill('#ex_pul','72');
  await p.click('text=Issue prescription and complete consult');
  t=await txt();ok('rx issued -> appointment done',t.includes('done'));
  // Patient orders
