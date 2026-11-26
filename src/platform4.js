@@ -31,20 +31,22 @@ VIEWS["admin.verify"]=()=>{
 const certOk=d=>!!(d&&d.cert&&typeof d.cert.data==="string"&&d.cert.data.indexOf("data:image/jpeg;base64,")===0);
 function verifyDoc(id){const d=doc(id);if(!d||!d.regno){toast("Cannot verify: registration number missing");return}if(!certOk(d)){toast("Cannot verify: registration certificate image not uploaded");return}d.reg="verified";d.rejectNote="";save();render()}
 function rejectDoc(id){const d=doc(id);if(!d)return;const r=val("rd_"+id);if(r.length<3){toast("Write a reason so the doctor knows what to fix");return}d.reg="rejected";d.rejectNote=r;save();toast("Registration rejected");render()}
+function shrinkImg(f,max,q,ok,fail){
+ const fr=new FileReader();fr.onerror=()=>fail("Could not read that file");
+ fr.onload=()=>{const im=new Image();im.onerror=()=>fail("That file is not a readable image");
+  im.onload=()=>{let w=im.width,h=im.height;if(!w||!h){fail("That file is not a readable image");return}
+   const sc=Math.min(1,max/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);
+   const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+   ok(c.toDataURL("image/jpeg",q))};
+  im.src=fr.result};
+ fr.readAsDataURL(f)
+}
 function certPick(inp){
  const d=doc(S.doc),f=inp.files&&inp.files[0];if(!d||!f)return;
  if(d.reg==="verified"){toast("Your registration is already verified");return}
  if(!/^image\/(jpeg|png|webp)$/.test(f.type)){toast("Upload a photo or scan as JPG, PNG or WebP");inp.value="";return}
  if(f.size>10*1048576){toast("Image is larger than 10 MB. Use a smaller photo.");inp.value="";return}
- const fr=new FileReader();fr.onerror=()=>toast("Could not read that file");
- fr.onload=()=>{const im=new Image();im.onerror=()=>toast("That file is not a readable image");
-  im.onload=()=>{let w=im.width,h=im.height;if(!w||!h){toast("That file is not a readable image");return}
-   const sc=Math.min(1,1200/Math.max(w,h));w=Math.round(w*sc);h=Math.round(h*sc);
-   const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
-   const data=c.toDataURL("image/jpeg",0.75);
-   d.cert={name:String(f.name).slice(0,80),data,at:new Date().toISOString()};d.reg="pending";d.rejectNote="";save();toast("Certificate uploaded. The admin will review it.");render()};
-  im.src=fr.result};
- fr.readAsDataURL(f)
+ shrinkImg(f,1200,0.75,data=>{d.cert={name:String(f.name).slice(0,80),data,at:new Date().toISOString()};d.reg="pending";d.rejectNote="";save();toast("Certificate uploaded. The admin will review it.");render()},m=>toast(m))
 }
 function regCard(){
  const d=doc(S.doc);if(!d)return "";
@@ -178,5 +180,5 @@ function dismissCred(){S.cred=null;render()}
 VIEWS["admin.cat"]=()=>catView(DB,inr);
 const _done=window.onAssessmentDone;window.onAssessmentDone=s=>{_done(s);startedThisRun0=false;maxReach=-1;
  const m=DB.metrics;m.reach=m.reach||[];if(Q.length){m.reach[Q.length]=(m.reach[Q.length]||0)}save()};
-return {get DB(){return DB},saveAddr,addrToggle,saveStock,addDistrib,saveShip,dlBill,setPin,useLoc,forgetLoc,authTab,sendReset,doReset,changePw,pwToggle,adminReset,certPick,rejectDoc,doLogin,doRegister,demoMode,logout,onboardSup,onboardClinic,onboardDoc,dismissCred,foldSet,rejectProd,nextGo,render,setRole,setTab,setStage,goto,setCtx,reqLead,pickSlot,confirmBook,placeOrder,bookClinic,logFollow,setRemind,bookReview,openCase,closeCase,dr,drTest,drAddMed,drDelMed,pickAgree,drOtherTest,drAddTreat,drDelTreat,issueRx,markLead,pickPlan,submitSup,addProduct,setOrder,setBooking,saveAudit,verifyDoc,approveSup,approveProd,recordAudit,saveSettings,resetAll,sim};
+return {get DB(){return DB},examMode,examSave,examAsk,reqInPerson,withdrawInPerson,examUseSelf,examUseAsh,ashPick,ashClear,examUsePrk,prkPick,prkClear,saveSelf,selfPhoto,selfDrop,pickExamClinic,saveAddr,addrToggle,saveStock,addDistrib,saveShip,dlBill,setPin,useLoc,forgetLoc,authTab,sendReset,doReset,changePw,pwToggle,adminReset,certPick,rejectDoc,doLogin,doRegister,demoMode,logout,onboardSup,onboardClinic,onboardDoc,dismissCred,foldSet,rejectProd,nextGo,render,setRole,setTab,setStage,goto,setCtx,reqLead,pickSlot,confirmBook,placeOrder,bookClinic,logFollow,setRemind,bookReview,openCase,closeCase,dr,drTest,drAddMed,drDelMed,pickAgree,drOtherTest,drAddTreat,drDelTreat,issueRx,markLead,pickPlan,submitSup,addProduct,setOrder,setBooking,saveAudit,verifyDoc,approveSup,approveProd,recordAudit,saveSettings,resetAll,sim};
 })();

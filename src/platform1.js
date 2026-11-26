@@ -57,6 +57,7 @@ function fixDB(d){
  (d.suppliers||[]).forEach(x=>{const l=SUP_LOC[x.id];if(l&&!x.pin)Object.assign(x,l)});
  if(!d.stock)d.stock=CAT_STOCK();
  if(!d.backorders)d.backorders=[];
+ if(!d.exams)d.exams={};
  return d}
 function save(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
 DB=load();
@@ -210,6 +211,7 @@ function demoMode(){DB.session={demo:true};save();S.auth.err="";render()}
 function logout(){DB.session=null;S.auth={tab:"login",err:"",fails:0,until:0};S.cred=null;S.pwOpen=false;save();render();scrollTo(0,0)}
 function render(){
  const root=$("root");
+ if(S.skipEx)S.skipEx=false;else if(S.caseId&&$("ex_sys")){examRead();save()}
  if(DB.session&&!DB.session.demo&&!realUser())DB.session=null;
  if(!DB.session){root.innerHTML=authHtml();labelAll(root);return}
  const U=realUser();

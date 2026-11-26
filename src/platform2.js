@@ -32,7 +32,7 @@ VIEWS["patient.care"]=()=>{
  const hist=DB.assessments.slice().reverse().map(a=>`<li>${fd(a.when)}: ${E(a.sum.type)}, ${E(a.sum.pattern)}</li>`).join("");
  return `<h2>My care</h2>${items.length?items.map(ap=>{
   const r=DB.rx.find(x=>x.appt===ap.id),d=doc(ap.doctor);
-  return `<div class="card"><h3>${E(d.name)} · ${E(ap.slot)} ${ap.review?`<span class="tag a">review</span> `:""}<span class="tag ${ap.status==="done"?"g":"a"}">${ap.status==="done"?"consult done":"booked"}</span></h3>
+  return `<div class="card"><h3>${E(d.name)} · ${E(ap.slot)} ${ap.review?`<span class="tag a">review</span> `:""}<span class="tag ${ap.status==="done"?"g":"a"}">${ap.status==="done"?"consult done":"booked"}</span></h3>${exNotice(ap)}${prkCard(ap)}${ashCard(ap)}${selfCard(ap)}
   ${r?`<p class="sm"><b>Prescription · ${fd(r.when)}</b></p>
   ${r.tests.length?`<p class="sm"><b>Tests advised:</b> ${E(r.tests.join(", "))}</p>`:""}
   ${r.meds.length?`<ul class="sm">${r.meds.map(m=>`<li>${E(prod(m.pid).name)} × ${m.qty}: ${E(m.dose)}</li>`).join("")}</ul>`:`<p class="mu sm">No medicines prescribed.</p>`}
@@ -223,7 +223,7 @@ async function nearEnsure(){
   if(P.pin&&!P.loc&&!S.geoFail[P.pin]){const g=await geoPin(P.pin);if(g){P.loc={lat:g.lat,lng:g.lng,src:"pin"};ch=true}else{S.geoFail[P.pin]=1;ch=true}}
   for(const c of DB.clinics.concat(DB.suppliers.filter(x=>x.status==="verified"))){if(!clinicLoc(c)&&c.pin&&!S.geoFail[c.pin]){const g=await geoPin(c.pin);if(g)ch=true;else S.geoFail[c.pin]=1}}
  }finally{nearBusy=false}
- if(ch){save();if(S.role==="patient"&&(S.tab==="clinic"||S.tab==="meds"))render()}
+ if(ch){save();if(S.role==="patient"&&(S.tab==="clinic"||S.tab==="meds"||S.tab==="care"))render()}
 }
 function setPin(){const v=val("np");if(!PIN_RE.test(v)){toast("Enter a 6-digit PIN code");return}const P=DB.patient;P.pin=v;P.loc=null;if(S.geoFail)delete S.geoFail[v];save();render()}
 function useLoc(){
@@ -233,6 +233,80 @@ function useLoc(){
   e=>toast(e&&e.code===1?"Location permission was refused. Enter your PIN code instead.":"Could not get your location. Enter your PIN code instead."),{timeout:8000,maximumAge:600000})
 }
 function forgetLoc(){const P=DB.patient;P.pin="";P.loc=null;save();render()}
+/* ---------- exam: what the patient sees (request, in-person routing, before-the-call capture) ---------- */
+function exNotice(ap){
+ const X=DB.exams[ap.id]||{},ip=X.inp,P=DB.patient||{};
+ let h=X.req&&X.req.text&&ap.status!=="done"?`<div class="note sm"><b>Your doctor asks:</b> ${E(X.req.text)}</div>`:"";
+ if(!ip||ip.status!=="requested")return h;
+ setTimeout(nearEnsure,0);
+ const cl=nearRank(DB.clinics.filter(c=>c.status==="audited"),null).slice(0,3);
+ return h+`<div class="warn sm"><b>Your doctor needs to examine you in person.</b><br>${E(ip.reason)}</div>
+ ${P.pin||P.loc?"":`<div class="fl" style="margin:6px 0"><input id="np" inputmode="numeric" maxlength="6" placeholder="Your PIN code" aria-label="Your PIN code" style="width:140px"><button class="btn s" onclick="NC.setPin()">Find clinics near me</button></div>`}
+ <p class="sm"><b>Audited clinics near you</b>${ip.clinic&&cli(ip.clinic)?" · you chose <b>"+E(cli(ip.clinic).name)+"</b>":""}</p>
+ ${cl.map(x=>`<div style="border-top:1px solid var(--ln);padding:8px 0"><span class="sm"><b>${E(x.c.name)}</b><br>${nearTxt(x)}</span><div class="fl" style="margin-top:6px"><a class="btn g s dir" href="${mapsUrl(x.c)}" target="_blank" rel="noopener">Directions</a><button class="btn s" onclick="NC.pickExamClinic('${ap.id}','${x.c.id}')">${ip.clinic===x.c.id?"Chosen":"Choose this clinic"}</button></div></div>`).join("")}
+ <p class="mu sm">You can also visit your doctor's own clinic if that is easier. Tell your doctor what you chose.</p>`
+}
+function prkCard(ap){
+ if(ap.status!=="booked")return "";
+ const a=(DB.patient.prk||{}).a||{},r=prkCalc(a);
+ const body=`<p class="mu sm">Nadi (pulse) cannot be read online, so your doctor uses these questions about your body type, your Prakriti. Answer for how you have been most of your life, not how you feel now with this illness. Choose the closest. Skip any you cannot answer. Your answers save as you tap.</p>
+ <p class="sm"><b class="prkN">${r.n} of ${r.total} answered</b></p>
+ ${PRK.map((q,i)=>`<div class="prq" data-q="${i}" style="margin-bottom:10px"><p class="sm" style="margin:0 0 4px"><b>${i+1}. ${E(q[0])}</b></p>${prkOrder(i).map(k=>`<button class="opt ${a[i]===k?"on":""}" aria-pressed="${a[i]===k}" data-k="${k}" onclick="NC.prkPick(${i},'${k}')">${E(q[{v:1,p:2,k:3}[k]])}</button>`).join("")}</div>`).join("")}
+ <div class="note sm prkR">${prkRes(r)}</div>
+ <button class="btn g s" onclick="NC.prkClear()">Clear my answers</button>`;
+ return fold("pc_prk","Prakriti questions (optional, about 5 minutes)",body,false)
+}
+function prkRes(r){return r.ready?`Your answers lean <b style="display:inline">${E(r.label)}</b> (${r.pct.v}% Vata, ${r.pct.p}% Pitta, ${r.pct.k}% Kapha). This is from your answers only. Your doctor will confirm your Prakriti.`:r.n?`Answer ${PRK_MIN-r.n>0?PRK_MIN-r.n:0} more to see a result.`:`Nothing answered yet.`}
+function prkPick(i,k){
+ const P=DB.patient.prk=DB.patient.prk||{a:{}};P.a=P.a||{};
+ if(P.a[i]===k)delete P.a[i];else P.a[i]=k;P.at=new Date().toISOString();save();
+ document.querySelectorAll('.prq[data-q="'+i+'"] button').forEach(b=>{const on=P.a[i]===b.dataset.k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ const r=prkCalc(P.a);document.querySelectorAll(".prkN").forEach(e=>e.textContent=r.n+" of "+r.total+" answered");document.querySelectorAll(".prkR").forEach(e=>e.innerHTML=prkRes(r))
+}
+function prkClear(){DB.patient.prk={a:{}};save();toast("Answers cleared");render()}
+function ashCard(ap){
+ if(ap.status!=="booked")return "";
+ const k=ap.id,a=((DB.exams[k]||{}).self||{}).ash||{},r=ashRead(a);
+ let last="",body=`<p class="mu sm">Your doctor cannot touch or look closely online, so these questions cover what you can check on yourself (the eight-fold Ashtavidha pariksha). Answer for today. Skip anything you cannot check. Answers save as you tap. This does not replace the exam.</p>
+ <p class="sm"><b class="ashN" data-ap="${k}">${r.n} of ${r.total} answered</b></p>`;
+ ASH.forEach((q,i)=>{
+  if(q[0]!==last){last=q[0];body+=`<p class="sm" style="margin:14px 0 4px;color:var(--ac)"><b>${E(ASH_F.find(x=>x[0]===q[0])[1])}</b></p>`}
+  body+=`<div class="ashq" data-ap="${k}" data-q="${i}" style="margin-bottom:10px"><p class="sm" style="margin:0 0 4px"><b>${E(q[1])}</b></p>${q[2].map((o,j)=>`<button class="opt ${a[i]===j?"on":""}" aria-pressed="${a[i]===j}" data-j="${j}" onclick="NC.ashPick('${k}',${i},${j})">${E(o[0])}</button>`).join("")}</div>`});
+ body+=`<div class="warn sm ashF" data-ap="${k}" ${r.flags.length?"":"hidden"}>${ashFlagTxt(r)}</div><button class="btn g s" onclick="NC.ashClear('${k}')">Clear these answers</button>`;
+ return fold("pc_ash_"+k,"Body signs check (optional, about 5 minutes)",body,false)
+}
+function ashFlagTxt(r){return r.flags.length?`<b>You marked: ${r.flags.map(x=>E(x.t.toLowerCase())).join("; ")}</b><br>Tell your doctor on the call. If it is heavy or sudden, or you feel faint or very breathless, go to emergency care now instead of waiting.`:""}
+function ashPick(k,i,j){
+ const X=exm(k);X.self=X.self||{v:{},p:{}};X.self.ash=X.self.ash||{};
+ if(X.self.ash[i]===j)delete X.self.ash[i];else X.self.ash[i]=j;X.self.at=new Date().toISOString();save();
+ document.querySelectorAll('.ashq[data-ap="'+k+'"][data-q="'+i+'"] button').forEach(b=>{const on=X.self.ash[i]===+b.dataset.j;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ const r=ashRead(X.self.ash);document.querySelectorAll('.ashN[data-ap="'+k+'"]').forEach(e=>e.textContent=r.n+" of "+r.total+" answered");
+ document.querySelectorAll('.ashF[data-ap="'+k+'"]').forEach(e=>{e.innerHTML=ashFlagTxt(r);e.hidden=!r.flags.length})
+}
+function ashClear(k){const X=exm(k);if(X.self)X.self.ash={};save();toast("Answers cleared");render()}
+function selfCard(ap){
+ if(ap.status!=="booked")return "";
+ const k=ap.id,sf=(DB.exams[k]||{}).self||{},v=sf.v||{},ph=sf.p||{};
+ const fi=(id,l,w)=>`<label class="sm">${l}<br><input id="sx_${id}_${k}" inputmode="decimal" value="${E(v[id]||"")}" style="width:${w||90}px"></label>`;
+ const pic=(slot,l)=>`<div class="sm" style="margin-top:6px"><b>${l}</b><br>${ph[slot]&&String(ph[slot]).indexOf("data:image/jpeg")===0?`<img src="${ph[slot]}" alt="${l}" style="max-width:160px;max-height:120px;border:1px solid var(--ln);border-radius:8px"><br><button class="btn g s" onclick="NC.selfDrop('${k}','${slot}')">Remove photo</button>`:`<input type="file" accept="image/*" aria-label="${l}" onchange="NC.selfPhoto('${k}','${slot}',this)">`}</div>`;
+ return fold("pc_ex_"+k,"Before your call (optional): help your doctor examine you",`<p class="mu sm">Use a home device if you have one and leave the rest empty. Your doctor sees these marked as entered by you. They stay in this browser.</p>
+ <div class="fl">${fi("sys","BP upper")}${fi("dia","BP lower")}${fi("pul","Pulse")}${fi("tmp","Temp °C")}${fi("wt","Weight kg")}${fi("spo","SpO2 %")}</div>
+ ${pic("tongue","Photo of your tongue (daylight, tongue out)")}${pic("area","Photo of the affected area or your eyes")}
+ <button class="btn s" style="margin-top:8px" onclick="NC.saveSelf('${k}')">Save for my doctor</button>`,false)
+}
+function saveSelf(k){
+ const v={};["sys","dia","pul","tmp","wt","spo"].forEach(x=>{v[x]=(($("sx_"+x+"_"+k)||{}).value||"").trim()});
+ const er=vitErr(v);if(er){toast(er);return}
+ const X=exm(k);X.self=X.self||{p:{}};X.self.v=v;X.self.at=new Date().toISOString();save();toast("Saved for your doctor");render()
+}
+function selfPhoto(k,slot,inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ if(!/^image\//.test(f.type)){toast("Choose a photo (JPG, PNG or WebP)");inp.value="";return}
+ if(f.size>10*1048576){toast("Photo is larger than 10 MB. Use a smaller one.");inp.value="";return}
+ shrinkImg(f,900,0.7,data=>{const X=exm(k);X.self=X.self||{v:{},p:{}};X.self.p=X.self.p||{};X.self.p[slot]=data;save();toast("Photo added");render()},m=>toast(m))
+}
+function selfDrop(k,slot){const X=exm(k);if(X.self&&X.self.p){delete X.self.p[slot];save();render()}}
+function pickExamClinic(k,cid){const X=exm(k);if(!X.inp||X.inp.status!=="requested"||!cli(cid)||cli(cid).status!=="audited")return;X.inp.clinic=cid;save();toast("Clinic chosen. Your doctor can see it.");render()}
 /* ---------- downloadable bills (a real PDF, no libraries, one tap) ---------- */
 const billBtn=(k,id)=>`<button class="btn g s" onclick="NC.dlBill('${k}','${id}')">Download bill (PDF)</button>`;
 const billNo=(k,x)=>"NC-"+k.toUpperCase()+"-"+isoDay(x.when).replace(/-/g,"")+"-"+String(x.id).slice(-4).toUpperCase();
