@@ -159,3 +159,29 @@ Built: a one-time delivery address form on the Medicines page (prefilled, valida
 Tests: t14 (47 checks) covers each address field's validation, prefill, snapshot independence from later edits, supplier visibility limits, dispatch rules, timeline and aria-current, late and delivered flags, address change affecting the estimate, back-order parcels getting the address, HTML escaping in address and tracking text, old orders without the new fields, bill content, phone widths. t2 to t13 and t5 still pass.
 
 Limits: tracking is manual (no courier API, no live status, no link); no proof of delivery, patient receipt confirmation, cancellation, returns or complaint flow; one saved address per browser; no address book for several patients; supplier phone-number exposure to the shipping supplier is by design and needs the data-protection review.
+
+
+## 14. Round 7: physical examination and in-person routing
+
+Prompted by early conversations with BAMS doctors: diagnosis needs touch and observation, which a video call cannot fully do. Built: an Examination section on the case sheet (how the patient was examined, vitals, Ashtavidha findings, gait and joint notes), locking of touch-only findings in remote mode, a rule that a prescription needs a recorded exam, a confirmation when a remote exam is used despite reported warning signs, and an in-person request that shows the patient the nearest audited clinics and blocks the prescription until the exam is recorded or the request withdrawn. Patients can add home vitals and two photos before the call, and see the doctor's "please show X" requests.
+
+Tests: t15 (57 checks) covers each gate and validation, typed-text preservation, remote locking, assisted naming, the in-person request through to completion and withdrawal, clinic choice limited to audited clinics, patient capture and photo handling, escaping of typed text, and phone widths. t2 to t14 and t5 still pass.
+
+Limits: no Vaidya has reviewed the field list or the rules; the minimum exam per ailment is not defined (to be agreed with the doctors); patient-entered values are unverified; findings are free text; no live video; the "often needs a hands-on exam" hint covers only joints, digestive and women's health groups and is a judgement made by the author; whether first consultations by video are permitted for Ayurveda practitioners still needs a legal check.
+
+## 15. Round 8: Prakriti questionnaire in place of Nadi pariksha
+
+Prompted by the point that Nadi pariksha cannot be done online. Built: a 23-question Prakriti questionnaire the patient can answer on My care (optional, about 5 minutes, answers save on each tap), a scored lean (Vata, Pitta, Kapha, dual or Tridoshaja) that the patient is told the doctor will confirm, and a doctor panel showing the result with bars, every answer, a one-tap "use this" and a dropdown for the doctor's own conclusion that is saved in the examination and shown on the finished case. Remote-mode text now points the doctor to these questions where Nadi is locked.
+
+Tests: t16 (40 checks) covers the scoring rules (minimum answers, single, dual, Tridoshaja, bad values), tapping and unselecting, live counter, saving across reload, the doctor view in each state (none, partial, ready), conclusion saved and overridden, a made-up value rejected, no effect on prescribing, and phone width. t2 to t15 pass.
+
+Limits: no Vaidya has reviewed the questions or the scoring thresholds; the wording is original, modelled on the Charaka description and the shape of the AYUSH proforma, not a copy of the official form; answers are self-reported and can reflect the current illness despite the on-screen warning; Vikriti and Manasa prakriti are not assessed; it does not replace Nadi, only gives the doctor a structured starting point.
+
+## 16. Round 9: Ashtavidha self-check for the patient
+
+Prompted by the request to let patients self-assess the eight-fold examination. Built: a 24-question "Body signs check" on My care (optional, saves on each tap), covering heartbeat regularity, urine, stool, tongue (daylight), voice and breathing sounds, touch (skin temperature, tenderness, shin pressing), eyes and general look and strength. Warning answers show the patient a prompt to tell the doctor and to seek emergency care if severe. The doctor sees the answers grouped by field, marked as not verified, with warning signs on top, an appointment-list tag and a button that copies them into empty findings boxes without overwriting anything typed.
+
+Tests: t17 (31 checks) covers the data, selecting and unselecting, the warning box, saving across reload, the doctor view, the list tag, copy-without-overwrite, remote mode skipping Nadi and Sparsha, escaping, and phone width. t2 to t16 pass.
+
+Limits: no Vaidya has reviewed the questions or which answers count as warning signs; patients cannot assess Nadi, so only the heartbeat is asked; self-touch and self-viewing are unreliable (for example judging tongue coating or pitting); answers are not scored and do not feed the red-flag rule that governs remote exams; the warning text is general safety wording, not clinical triage.
+
