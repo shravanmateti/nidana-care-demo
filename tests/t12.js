@@ -43,7 +43,7 @@ const fs=require('fs');
  await p.evaluate(()=>NC.goto('patient','care'));
  T('care page has a bill button for the appointment',(await txt(p)).includes('Download bill (PDF)'));
  let r=await dl(p,'a','ap_test1234');
- T('consultation bill downloads as a PDF file',/^Nidana-Care-bill-NC-A-\d{8}-1234\.pdf$/.test(r.name),r.name);
+ T('consultation bill downloads as a PDF file',/^Vaidyavani-bill-NC-A-\d{8}-1234\.pdf$/.test(r.name),r.name);
  T('PDF is structurally valid',validPdf(r.body)==='',validPdf(r.body));
  T('consultation bill shows number, fee, patient, doctor and registration',/NC-A-\d{8}-1234/.test(r.body)&&r.body.includes('Rs.500')&&r.body.includes('Asha R')&&r.body.includes('Dr. Meera Nair')&&r.body.includes('SAMPLE-KL-1001'));
  T('rupee sign and accents are made PDF-safe',!/[^\x00-\x7f]/.test(r.body.replace(/%[^\n]*\n/,'')) );

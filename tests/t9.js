@@ -86,6 +86,6 @@ const {chromium}=require('playwright');
  T('Treatment fold stays open after a re-render',await p.evaluate(()=>{const d=[...document.querySelectorAll('#view details.card')];return d[d.length-2].open}));
  T('Issue prescription button visible without scrolling',await p.evaluate(()=>{const b=document.querySelector('.rxbar button').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight}));
  const h=await p.evaluate(()=>document.documentElement.scrollHeight);
- T('case sheet shorter than before (<2700px with folds closed)',await (async()=>{const q=await mk(390);await assess(q,'backpain');await toCase(q);return (await q.evaluate(()=>document.documentElement.scrollHeight))<2700})(),'height '+h);
+ T('case sheet shorter than before (<2700px with folds closed)',await (async()=>{const q=await mk(390);await assess(q,'backpain');await toCase(q);const qh=await q.evaluate(()=>document.documentElement.scrollHeight);console.log('case sheet height at 390:',qh);return qh<2700})(),'height '+h);
  T('no JS errors',p.errs.length===0,p.errs.join('|'));
  console.log(ok+' pass '+bad+' fail');await b.close();process.exit(bad?1:0)})();
