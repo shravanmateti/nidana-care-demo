@@ -67,3 +67,5 @@ table.stk td:empty{display:none}
 .acct{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between;font-size:13px;margin-top:6px}
 
 a.btn.dir{display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.brand .lg{height:68px;width:auto;display:block}
+@media(max-width:700px){.brand .lg{height:34px}}

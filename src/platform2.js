@@ -333,7 +333,7 @@ function billPages(b){
  const rule=()=>{c+=`0.6 w 50 ${y} m 545 ${y} l S\n`};
  const dn=n=>{y-=n;if(y<70){np();}};
  np();
- t("F2",20,50,"Nidana Care");t("F1",10,400,"RECEIPT");y-=14;t("F1",8,50,"Prototype receipt: sample data, not a tax invoice, not medical advice.");y-=10;rule();y-=18;
+ t("F2",20,50,"Vaidyavani");t("F1",10,400,"RECEIPT");y-=14;t("F1",8,50,"Prototype receipt: sample data, not a tax invoice, not medical advice.");y-=10;rule();y-=18;
  [["Bill no.",b.no],["Date",new Date(b.date).toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})],["Type",b.title],["Patient",b.patient+(b.phone?" ("+b.phone+")":"")],["Provider",b.provider],b.provReg?["",b.provReg]:null,b.shipTo?["Deliver to",b.shipTo]:null,b.extra?["",b.extra]:null].filter(Boolean).forEach(r=>{wrapTxt(r[1],78).forEach((ln,k)=>{if(!k)t("F2",10,50,r[0]);t("F1",10,130,ln);dn(15)})});
  y-=6;rule();y-=16;
  const D=44,col=(d,q,u,a)=>d.padEnd(D)+" "+String(q).padStart(3)+" "+u.padStart(11)+" "+a.padStart(12);
@@ -360,7 +360,7 @@ function makePdf(pages){
 function dlBill(k,id){
  const b=billFor(k,id);if(!b){toast("Could not find that bill");return}
  const blob=makePdf(billPages(b)),a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="Nidana-Care-bill-"+b.no+".pdf";document.body.appendChild(a);a.click();
+ a.href=URL.createObjectURL(blob);a.download="Vaidyavani-bill-"+b.no+".pdf";document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast("Bill downloaded")
 }
 function bookClinic(rid,cid){
