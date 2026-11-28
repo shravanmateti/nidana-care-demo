@@ -1,7 +1,7 @@
 {
   "name": "nidana-care-demo",
   "private": true,
-  "description": "Nidana Care clickable prototype. Sample data only, not for clinical use.",
+  "description": "Vaidyavani clickable prototype. Sample data only, not for clinical use.",
   "scripts": {
     "build": "python3 build.py",
     "test": "npm run build && node tests/run.js",

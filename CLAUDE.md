@@ -1,6 +1,7 @@
-# Nidana Care prototype: handoff for Claude Code
+# Vaidyavani prototype (formerly Nidana Care): handoff for Claude Code
 
 ## What this is
+The product was renamed from Nidana Care to **Vaidyavani** (reference logo supplied by the owner: green and gold ring, lotus, stethoscope line, tagline "Your Ayurveda doctor, one tap away."). The header uses the inline `LOGO` SVG in platform1.js; bills are named `Vaidyavani-bill-...pdf`. The repo name and the `@nidana.demo` sample logins are unchanged on purpose (the saved demo data in browsers would stop matching). "Nidana" the Ayurvedic term (cause) stays in the clinical content. Domain vaidyavani.com looked unregistered on 2026-11-27; trademark not checked.
 A single-file, clickable prototype (no backend) of an Ayurveda care platform for the owner, Mithun (repo: github.com/shravanmateti/nidana-care-demo, served by GitHub Pages from `index.html` at the repo root).
 Roles: Patient, Doctor, Supplier, Clinic, Admin. Rollout stages 0 to 4 (assess+lead, doctors+follow-up, verified medicines, clinic treatments, subscriptions+revenue). All data is mock, stored in localStorage key `ncDB_v2`. No real payments. Not medical advice.
 

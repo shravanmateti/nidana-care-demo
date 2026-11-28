@@ -1,4 +1,4 @@
-# Nidana Care: UAT test report
+# Vaidyavani (formerly Nidana Care): UAT test report
 
 Date: 15 Nov 2026 · Build tested: `index.html` after the mobile-polish changes · Method: automated Playwright runs (Chromium, 390px phone and 1280px desktop) acting as each of the five roles.
 
