@@ -248,7 +248,7 @@ if(F.sl)rc.push("Poor sleep (Vihara Nidana) aggravates Vata and Pitta and delays
 if(F.aV||F.aT||F.aM)rc.push("Disturbed Agni: food is not fully converted into nourishing Dhatus.");
 if(F.am)rc.push("Ama (metabolic residue) is clogging the channels (Srotorodha) that carry nutrition to the scalp.");
 if(F.dh)rc.push("Asthi–Majja Dhatu weakness: hair (Kesha) is the Mala of Asthi, so weak tissue shows first as thin hair.");
-if(F.he)rc.push("Hereditary tendency (Sahaja or Kulaja): points to a longer course and need for sustained therapy.");
+if(F.he)rc.push("Hereditary tendency (Sahaja): points to a longer course and need for sustained therapy.");
 if(F.sh)rc.push("Recent shock to the body (Agantuja Hetu): a temporary surge of shedding is common 2–3 months after illness or delivery.");
 if(H.length)rc.push("Systemic factors to confirm with blood tests: "+H.join(", ")+".");
 if(F.ex)rc.push("External damage: washing, heat, chemicals or friction weakens hair shafts and scalp.");
@@ -725,7 +725,7 @@ function alAnalyse(ail,st){
  if(has("Yes, a lot"))fac.push(["Significant stress or poor sleep","Ongoing stress and poor sleep (Manasika nidana) disturb digestion and the nervous system, and often make other complaints worse."]);
  else if(has("Some")&&sels.some(x=>/Has stress or poor sleep/.test(x.q.q)))fac.push(["Some stress or poor sleep","Some stress or poor sleep was reported. Over time this can add to the other factors."]);
  const fam=sels.some(x=>/Does anyone in your family/.test(x.q.q)&&x.o.some(o=>o.t==="Yes"));
- if(fam)fac.push(["Family history","A relative with the same or a related problem points to a family tendency (Kulaja or Sahaja), which usually means a longer course and steadier care."]);
+ if(fam)fac.push(["Family history","A relative with the same or a related problem points to a family tendency (Sahaja), which usually means a longer course and steadier care."]);
  const habits=["Frequent fried, very spicy or oily food","Frequent sour or fermented food (curd, pickles)","Often combine incompatible foods (for example fish with milk)","Irregular meal times, or eating before the last meal is digested","Sleep late at night","Sleep in the daytime","Often hold back natural urges (urine, stool, thirst, sleep)","Little physical activity"].filter(has).length;
  const strain=habits>=4?"High":habits>=2?"Moderate":habits>=1?"Low":"None reported";
  const strainTxt=habits?`${habits} of 8 food and routine habits that classical texts link with disturbed digestion were reported. This is a habit count from your answers, not a test, and your Vaidya will check your digestion and tongue, pulse and appetite directly.`:"None of the listed food or routine habits was reported. Your Vaidya will still check digestion directly.";
