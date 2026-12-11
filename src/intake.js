@@ -141,7 +141,7 @@ if(F.sl)rc.push("Poor sleep (Vihara Nidana) aggravates Vata and Pitta and delays
 if(F.aV||F.aT||F.aM)rc.push("Disturbed Agni: food is not fully converted into nourishing Dhatus.");
 if(F.am)rc.push("Ama (metabolic residue) is clogging the channels (Srotorodha) that carry nutrition to the scalp.");
 if(F.dh)rc.push("Asthi–Majja Dhatu weakness: hair (Kesha) is the Mala of Asthi, so weak tissue shows first as thin hair.");
-if(F.he)rc.push("Hereditary tendency (Sahaja or Kulaja): points to a longer course and need for sustained therapy.");
+if(F.he)rc.push("Hereditary tendency (Sahaja): points to a longer course and need for sustained therapy.");
 if(F.sh)rc.push("Recent shock to the body (Agantuja Hetu): a temporary surge of shedding is common 2–3 months after illness or delivery.");
 if(H.length)rc.push("Systemic factors to confirm with blood tests: "+H.join(", ")+".");
 if(F.ex)rc.push("External damage: washing, heat, chemicals or friction weakens hair shafts and scalp.");

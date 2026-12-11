@@ -333,7 +333,7 @@ function alAnalyse(ail,st){
  if(has("Yes, a lot"))fac.push(["Significant stress or poor sleep","Ongoing stress and poor sleep (Manasika nidana) disturb digestion and the nervous system, and often make other complaints worse."]);
  else if(has("Some")&&sels.some(x=>/Has stress or poor sleep/.test(x.q.q)))fac.push(["Some stress or poor sleep","Some stress or poor sleep was reported. Over time this can add to the other factors."]);
  const fam=sels.some(x=>/Does anyone in your family/.test(x.q.q)&&x.o.some(o=>o.t==="Yes"));
- if(fam)fac.push(["Family history","A relative with the same or a related problem points to a family tendency (Kulaja or Sahaja), which usually means a longer course and steadier care."]);
+ if(fam)fac.push(["Family history","A relative with the same or a related problem points to a family tendency (Sahaja), which usually means a longer course and steadier care."]);
  const habits=["Frequent fried, very spicy or oily food","Frequent sour or fermented food (curd, pickles)","Often combine incompatible foods (for example fish with milk)","Irregular meal times, or eating before the last meal is digested","Sleep late at night","Sleep in the daytime","Often hold back natural urges (urine, stool, thirst, sleep)","Little physical activity"].filter(has).length;
  const strain=habits>=4?"High":habits>=2?"Moderate":habits>=1?"Low":"None reported";
  const strainTxt=habits?`${habits} of 8 food and routine habits that classical texts link with disturbed digestion were reported. This is a habit count from your answers, not a test, and your Vaidya will check your digestion and tongue, pulse and appetite directly.`:"None of the listed food or routine habits was reported. Your Vaidya will still check digestion directly.";
