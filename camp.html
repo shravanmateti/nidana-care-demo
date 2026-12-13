@@ -55,6 +55,8 @@ a.small{color:var(--mut);font-size:14px}
 .meter i{display:block;height:16px;background:#e7ebe0;border-radius:99px;overflow:hidden}
 .meter b{display:block;height:100%}
 .meter b.v{background:#6b7fd7}.meter b.p{background:#d9772b}.meter b.k{background:#3f8f5a}
+.who{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e1e5d9;font-size:18px}
+#serr{color:var(--g)}
 
 </style>
 </head>
@@ -136,6 +138,7 @@ var NONE = /^(None|No$|No,|No regular|No pattern|Not sure|Not at all|Nothing|Not
 
 function ailment(id) { return DATA.ail.filter(function (a) { return a.id === id; })[0]; }
 function questions(rec) {
+  if (!rec.ail) return []; /* problem not in our list */
   var a = ailment(rec.ail), common = DATA.common.filter(function (q) { return !(rec.sex === 'Male' && /pregnan/i.test(q.t)); });
   return common.concat(a.qs);
 }
@@ -281,8 +284,8 @@ function reportSvg(rec) {
   return { w: W, h: y, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + y + '" viewBox="0 0 ' + W + ' ' + y + '" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Root cause map for ' + esc(rec.name) + '"><rect width="' + W + '" height="' + y + '" fill="#fff"/>' + o + '</svg>' };
 }
 
-function reportPng(rec) {
-  var r = reportSvg(rec);
+function reportPng(rec) { return pngOf(reportSvg(rec)); }
+function pngOf(r) {
   return new Promise(function (done, fail) {
     var img = new Image();
     img.onload = function () {
@@ -295,6 +298,41 @@ function reportPng(rec) {
   });
 }
 function fileName(rec) { return 'Vaidyavani-' + rec.token + '-' + (rec.name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'patient') + '.png'; }
+
+/* the patient's Prakriti result as a picture, for patients who only need this part */
+function prkSvg(d) {
+  var P = prakriti(d.prk), R = prkShow(P), W = 1080, H = 860, o = '', bold = ' font-weight="700"';
+  function text(x, y, s, size, fill, extra) { o += '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + (fill || '#1f2a1c') + '"' + (extra || '') + '>' + esc(s) + '</text>'; }
+  function box(x, y, w, h, fill, r) { o += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + fill + '"/>'; }
+  var mid = ' text-anchor="middle"', end = ' text-anchor="end"';
+  box(0, 0, W, H, '#fff', 0);
+  o += '<svg x="24" y="14" width="390" height="149" viewBox="' + DATA.logo.box + '">' + DATA.logo.shapes + '</svg>';
+  text(W - 32, 72, 'Prakriti Result', 34, '#14532d', bold + end);
+  text(W - 32, 118, (d.token ? 'Token ' + d.token + '  ·  ' : '') + fmtDate(d.at || Date.now()), 22, '#5d6857', end);
+  box(0, 176, W, 88, '#14532d', 0);
+  text(32, 233, clip(d.name, 34), 40, '#fff', bold);
+  text(W - 32, 230, d.sex + '  ·  ' + d.age, 24, '#fff', end);
+  text(W / 2, 330, R.label, 26, '#5d6857', mid);
+  text(W / 2, 402, R.dom, 64, '#14532d', bold + mid);
+  text(W / 2, 458, 'Final Prakriti: ' + P.final, 28, '#1f2a1c', mid);
+  [['v', '#6b7fd7'], ['p', '#d9772b'], ['k', '#3f8f5a']].forEach(function (m, i) {
+    var y = 520 + i * 62;
+    text(60, y + 22, DOSHA[m[0]], 28);
+    box(200, y, 640, 28, '#e7ebe0', 14);
+    if (P.n[m[0]]) box(200, y, Math.max(28, Math.round(640 * P.n[m[0]] / 30)), 28, m[1], 14);
+    text(W - 60, y + 22, P.n[m[0]] + ' of 30', 26, '#1f2a1c', end);
+  });
+  if (R.close) text(W / 2, 730, 'All three are close to each other.', 24, '#5d6857', mid);
+  if (d.token) text(W / 2, 770, 'Problem not listed: please ask the patient.', 26, '#b42318', bold + mid);
+  text(32, 800, 'Filled in by the patient. A draft to guide the conversation, not a diagnosis.', 20, '#5d6857');
+  text(32, 830, 'The scoring rule is not yet reviewed by a Vaidya.', 20, '#5d6857');
+  return { w: W, h: H, svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" font-family="Arial, Helvetica, sans-serif">' + o + '</svg>' };
+}
+function prkShow(P) {
+  var names = ['v', 'p', 'k'], high = Math.max(P.n.v, P.n.p, P.n.k), tied = names.filter(function (d) { return P.n[d] === high; });
+  return { dom: tied.map(function (d) { return DOSHA[d]; }).join(' and '), close: P.final.indexOf('Tri') === 0,
+    label: tied.length > 1 ? 'Your strongest doshas are equal' : 'Your dominant dosha is' };
+}
 
 /* ---------- storage ---------- */
 var KEY = 'vvCamp1', DRAFT = 'vvCampDraft';
@@ -358,18 +396,22 @@ function prakritiView() {
 }
 /* shown to the patient between the 30 questions and the problem list */
 function resultView() {
-  var P = prakriti(D.prk), tri = P.final.indexOf('Tri') === 0, names = ['v', 'p', 'k'];
-  var high = Math.max(P.n.v, P.n.p, P.n.k), tied = names.filter(function (d) { return P.n[d] === high; });
-  var dom = tied.map(function (d) { return DOSHA[d]; }).join(' and ');
+  var P = prakriti(D.prk), R = prkShow(P), names = ['v', 'p', 'k'];
   html(steps(0) + '<h1>Your Prakriti result</h1>' +
-    '<div class="card res"><span class="mut">' + (tied.length > 1 ? 'Your strongest doshas are equal' : 'Your dominant dosha is') + '</span><p class="big">' + dom + '</p>' +
+    '<div class="card res"><p class="who"><b>' + esc(D.name) + '</b><br>' + esc(D.sex) + ' · ' + esc(D.age) + '</p>' +
+    '<span class="mut">' + R.label + '</span><p class="big">' + R.dom + '</p>' +
     '<p>Final Prakriti: <b>' + P.final + '</b></p>' +
     names.map(function (d) {
       return '<div class="meter"><span>' + DOSHA[d] + '</span><i><b class="' + d + '" style="width:' + Math.round(100 * P.n[d] / 30) + '%"></b></i><span>' + P.n[d] + ' of 30</span></div>';
     }).join('') +
-    (tri ? '<p class="mut">All three are close to each other.</p>' : '') +
+    (R.close ? '<p class="mut">All three are close to each other.</p>' : '') +
     '</div><p class="mut">This comes from your own answers. The doctor will check it with you.</p>' +
-    '<div class="bar"><button class="btn" id="go">Continue to your problem</button><button class="btn alt" id="back">Change my answers</button></div>');
+    '<div class="bar"><button class="btn" id="go">Continue to your problem</button><button class="btn alt" id="back">Change my answers</button></div>' +
+    '<h2>Keep a copy of this result</h2><div class="bar"><button class="btn alt" id="dl">Save image</button><button class="btn alt" id="share">Share on WhatsApp</button>' +
+    '<button class="btn alt" id="copy">Copy image</button></div><p class="err" id="serr" role="status"></p>' +
+    '<div class="bar"><button class="btn alt" id="unlisted">My problem is not listed – send to doctor</button></div><p class="err" id="uerr" role="alert"></p>');
+  on('#unlisted', saveUnlisted);
+  wireImage(prkSvg(D), fileName({ token: 'Prakriti', name: D.name }), D.name + ' – Prakriti result');
   on('#go', function () { D.step = 2; keep(); render(); });
   on('#back', function () { D.step = 1; keep(); render(); });
 }
@@ -384,11 +426,27 @@ function need(done) {
 }
 function cancel() { if (window.confirm('Clear these answers and start again?')) { D = null; keep(); render(); } }
 
+/* saves this patient for the doctor page; ail is '' when the problem is not in the list */
+function addRecord(ail, ans, errId) {
+  var rec = { token: DB.next, at: Date.now(), name: D.name, age: D.age, sex: D.sex, parent: D.parent, prk: D.prk, ail: ail, ans: ans };
+  DB.patients.push(rec); DB.next++;
+  if (!save()) { DB.patients.pop(); DB.next--; $(errId).textContent = 'This device could not save the answers. Please call a volunteer.'; return; }
+  D = { step: 3, token: rec.token }; keep(); render();
+}
+function saveUnlisted() { addRecord('', {}, 'uerr'); }
+function prkBlock(rec) {
+  return '<div class="map">' + prkSvg(rec).svg + '</div><div class="bar"><button class="btn" id="share">Share on WhatsApp</button>' +
+    '<button class="btn alt" id="dl">Save image</button><button class="btn alt" id="copy">Copy image</button></div><p class="err" id="serr" role="status"></p>';
+}
+function recBlock(rec) { return rec.ail ? mapBlock(rec) : prkBlock(rec); }
+function problem(rec) { return rec.ail ? ailment(rec.ail).n : 'Problem not listed'; }
+
 function pickView() {
   html(steps(1) + '<h1>What is troubling you today?</h1><p class="mut">Choose the main problem.</p>' +
     DATA.groups.map(function (g, gi) {
       return '<div class="card"><b>' + esc(g) + '</b><div class="opts">' + DATA.ail.filter(function (a) { return a.g === gi; }).map(function (a) { return '<button type="button" class="opt" data-a="' + a.id + '">' + esc(a.n) + '</button>'; }).join('') + '</div></div>';
-    }).join('') + '<div class="bar"><button class="btn alt" id="back">Back</button></div>');
+    }).join('') + '<div class="bar"><button class="btn alt" id="unlisted">My problem is not listed</button><button class="btn alt" id="back">Back</button></div><p class="err" id="uerr" role="alert"></p>');
+  on('#unlisted', saveUnlisted);
   on('[data-a]', function (b) { D.ail = b.dataset.a; D.ans = {}; keep(); render(); });
   on('#back', function () { D.step = 'r'; keep(); render(); });
 }
@@ -412,10 +470,7 @@ function ailmentView() {
   on('#back', function () { D.ail = ''; D.ans = {}; keep(); render(); });
   on('#go', function () {
     if (need(qs.map(function (q, i) { return !!(D.ans[i] && D.ans[i].length); }))) return;
-    var rec = { token: DB.next, at: Date.now(), name: D.name, age: D.age, sex: D.sex, parent: D.parent, prk: D.prk, ail: D.ail, ans: D.ans };
-    DB.patients.push(rec); DB.next++;
-    if (!save()) { DB.patients.pop(); DB.next--; $('err').textContent = 'This device could not save the answers. Please call a volunteer.'; return; }
-    D = { step: 3, token: rec.token }; keep(); render();
+    addRecord(D.ail, D.ans, 'err');
   });
 }
 
@@ -423,20 +478,27 @@ function mapBlock(rec) {
   return '<div class="map">' + reportSvg(rec).svg + '</div><div class="bar">' +
     '<button class="btn" id="share">Share on WhatsApp</button><button class="btn alt" id="dl">Save map image</button></div><p class="err" id="serr" role="status"></p>';
 }
-function wireMap(rec) {
+function wireMap(rec) { wireImage(rec.ail ? reportSvg(rec) : prkSvg(rec), fileName(rec), rec.name + ' (token ' + rec.token + ')'); }
+/* the save, share and (where the screen has it) copy buttons for one picture */
+function wireImage(pic, name, caption) {
+  function say(t) { var e = $('serr'); if (e) e.textContent = t; }
   function download(blob) {
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName(rec);
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
-  var png = reportPng(rec); /* made ahead, because sharing must start directly from the tap */
-  var ready = null; png.then(function (b) { ready = b; }, function () { $('serr').textContent = 'Could not make the image. Take a screenshot instead.'; });
-  on('#dl', function () { png.then(download); });
+  var png = pngOf(pic); /* made ahead, because sharing must start directly from the tap */
+  var ready = null; png.then(function (b) { ready = b; }, function () { say('Could not make the image. Take a screenshot instead.'); });
+  on('#dl', function () { png.then(function (b) { download(b); say('Image saved.'); }); });
   on('#share', function () {
-    if (!ready) { $('serr').textContent = 'Preparing the image, tap again.'; return; }
-    var file = new File([ready], fileName(rec), { type: 'image/png' });
+    if (!ready) { say('Preparing the image, tap again.'); return; }
+    var file = new File([ready], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], text: rec.name + ' (token ' + rec.token + ')' }).catch(function () { /* closed by the user */ });
-    } else { download(ready); $('serr').textContent = 'Image saved. Attach it in WhatsApp.'; }
+      navigator.share({ files: [file], text: caption }).catch(function () { /* closed by the user */ });
+    } else { download(ready); say('Image saved. Attach it in WhatsApp.'); }
+  });
+  on('#copy', function () {
+    var no = function () { say('This browser cannot copy images. Use Save image.'); };
+    try { navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]).then(function () { say('Image copied. Paste it in WhatsApp.'); }, no); } catch (e) { no(); }
   });
 }
 
@@ -444,9 +506,10 @@ function doneView() {
   var rec = DB.patients.filter(function (p) { return p.token === D.token; })[0];
   if (!rec) { D = null; keep(); render(); return; }
   var R = analyse(rec);
-  html(steps(2) + '<h1>' + esc(rec.name) + ', your token is ' + rec.token + '</h1>' +
+  html((rec.ail ? steps(2) : '') + '<h1>' + esc(rec.name) + ', your token is ' + rec.token + '</h1>' +
     (R.red.length ? '<div class="warn"><b>Please tell the doctor now.</b><br>One of your answers needs prompt attention. If you feel very unwell, ask a volunteer for help or call 112.</div>' : '') +
-    mapBlock(rec) + '<div class="bar"><button class="btn alt" id="next">Finish: next patient</button></div>', true);
+    (rec.ail ? '' : '<p>Please tell the doctor what is troubling you.</p>') +
+    recBlock(rec) + '<div class="bar"><button class="btn alt" id="next">Finish: next patient</button></div>', true);
   wireMap(rec);
   on('#next', function () { D = null; keep(); render(); });
 }
@@ -471,7 +534,7 @@ function listView() {
   var list = DB.patients.slice().reverse();
   html('<h1>Patients on this device (' + list.length + ')</h1><div class="list">' + (list.length ? list.map(function (p) {
     var R = analyse(p);
-    return '<button type="button" class="row" data-t="' + p.token + '"><span><b>' + p.token + '. ' + esc(p.name) + '</b><br><span class="mut">' + esc(ailment(p.ail).n) + ' · ' + esc(R.pk.final) + ' · ' + fmtDate(p.at) + '</span></span>' +
+    return '<button type="button" class="row" data-t="' + p.token + '"><span><b>' + p.token + '. ' + esc(p.name) + '</b><br><span class="mut">' + esc(problem(p)) + ' · ' + esc(R.pk.final) + ' · ' + fmtDate(p.at) + '</span></span>' +
       (R.red.length ? '<span class="tag">Warning sign</span>' : '') + '</button>';
   }).join('') : '<p class="mut">No patient has finished yet.</p>') + '</div>' +
     '<div class="bar"><button class="btn alt" id="out">Close staff page</button>' + (list.length ? '<button class="btn danger" id="wipe">Delete all records</button>' : '') + '</div>');
@@ -491,7 +554,7 @@ function detailView(rec) {
     '<details class="card" style="margin-top:12px"><summary>All 30 answers</summary><ol>' + PRK.map(function (q, i) {
       var d = rec.prk[i], l = PRKOPT[i].filter(function (o) { return o.d === d; })[0];
       return '<li>' + esc(q[0]) + ' <b>' + esc(l ? l.l : '') + '</b> <span class="mut">' + d.split('').map(function (c) { return DOSHA[c]; }).join(', ') + '</span></li>';
-    }).join('') + '</ol></details><h2>Root Cause Map</h2>' + mapBlock(rec) +
+    }).join('') + '</ol></details>' + (rec.ail ? '<h2>Root Cause Map</h2>' : '<div class="warn"><b>Problem not listed.</b><br>Please ask the patient what is troubling them. There is no Root Cause Map.</div>') + recBlock(rec) +
     '<div class="bar"><button class="btn danger" id="del">Delete this patient</button></div>', true);
   wireMap(rec);
   on('#back', function () { view = null; render(); });
