@@ -49,6 +49,12 @@ th{background:var(--gl)}
 .tag{font-size:13px;background:#fdf0ee;color:var(--red);border-radius:99px;padding:3px 10px;white-space:nowrap}
 a.small{color:var(--mut);font-size:14px}
 [hidden]{display:none !important}
+.res{text-align:center}
+.big{font-size:40px;font-weight:700;color:var(--g);margin:2px 0 8px}
+.meter{display:grid;grid-template-columns:56px 1fr 74px;gap:10px;align-items:center;text-align:left;margin:10px 0;font-size:15px}
+.meter i{display:block;height:16px;background:#e7ebe0;border-radius:99px;overflow:hidden}
+.meter b{display:block;height:100%}
+.meter b.v{background:#6b7fd7}.meter b.p{background:#d9772b}.meter b.k{background:#3f8f5a}
 
 </style>
 </head>
@@ -348,7 +354,24 @@ function prakritiView() {
     $('count').textContent = count() + ' of 30 answered';
   });
   on('#stop', cancel);
-  on('#go', function () { if (need(D.pick.map(function (x) { return x >= 0; }))) return; D.step = 2; keep(); render(); });
+  on('#go', function () { if (need(D.pick.map(function (x) { return x >= 0; }))) return; D.step = 'r'; keep(); render(); });
+}
+/* shown to the patient between the 30 questions and the problem list */
+function resultView() {
+  var P = prakriti(D.prk), tri = P.final.indexOf('Tri') === 0, names = ['v', 'p', 'k'];
+  var high = Math.max(P.n.v, P.n.p, P.n.k), tied = names.filter(function (d) { return P.n[d] === high; });
+  var dom = tied.map(function (d) { return DOSHA[d]; }).join(' and ');
+  html(steps(0) + '<h1>Your Prakriti result</h1>' +
+    '<div class="card res"><span class="mut">' + (tied.length > 1 ? 'Your strongest doshas are equal' : 'Your dominant dosha is') + '</span><p class="big">' + dom + '</p>' +
+    '<p>Final Prakriti: <b>' + P.final + '</b></p>' +
+    names.map(function (d) {
+      return '<div class="meter"><span>' + DOSHA[d] + '</span><i><b class="' + d + '" style="width:' + Math.round(100 * P.n[d] / 30) + '%"></b></i><span>' + P.n[d] + ' of 30</span></div>';
+    }).join('') +
+    (tri ? '<p class="mut">All three are close to each other.</p>' : '') +
+    '</div><p class="mut">This comes from your own answers. The doctor will check it with you.</p>' +
+    '<div class="bar"><button class="btn" id="go">Continue to your problem</button><button class="btn alt" id="back">Change my answers</button></div>');
+  on('#go', function () { D.step = 2; keep(); render(); });
+  on('#back', function () { D.step = 1; keep(); render(); });
 }
 function need(done) {
   var missing = [];
@@ -367,7 +390,7 @@ function pickView() {
       return '<div class="card"><b>' + esc(g) + '</b><div class="opts">' + DATA.ail.filter(function (a) { return a.g === gi; }).map(function (a) { return '<button type="button" class="opt" data-a="' + a.id + '">' + esc(a.n) + '</button>'; }).join('') + '</div></div>';
     }).join('') + '<div class="bar"><button class="btn alt" id="back">Back</button></div>');
   on('[data-a]', function (b) { D.ail = b.dataset.a; D.ans = {}; keep(); render(); });
-  on('#back', function () { D.step = 1; keep(); render(); });
+  on('#back', function () { D.step = 'r'; keep(); render(); });
 }
 
 function ailmentView() {
@@ -482,7 +505,7 @@ function render() {
   $('where').textContent = doctor ? 'Doctor page' : 'Patient page';
   if (!doctor) {
     staff = false; view = null;
-    if (!D) startView(); else if (D.step === 1) prakritiView(); else if (D.step === 2) (D.ail ? ailmentView() : pickView()); else doneView();
+    if (!D) startView(); else if (D.step === 1) prakritiView(); else if (D.step === 'r') resultView(); else if (D.step === 2) (D.ail ? ailmentView() : pickView()); else doneView();
     return;
   }
   if (!staff) { pinView(); return; }
