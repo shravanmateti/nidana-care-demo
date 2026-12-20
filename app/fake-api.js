@@ -4,7 +4,7 @@
    Everything is saved in this browser only (localStorage). */
 (function () {
   "use strict";
-  var KEY = "vv-demo-state-v1";
+  var KEY = "vv-demo-state-v2";
   var SET = {"version": "prakriti-19-v1", "scoring": {"single_dosha_minimum": 13, "tridosha_maximum_spread": 2}, "questions": [{"id": "body-build", "pictures": ["/images/prakriti/v1/q1a.jpg", "/images/prakriti/v1/q1b.jpg", "/images/prakriti/v1/q1c.jpg"], "text": {"en": "How is your body built?", "te": "మీ శరీరం ఎలా ఉంటుంది?", "hi": "आपके शरीर की बनावट कैसी है?"}, "options": {"en": ["Thin, narrow", "Medium", "Broad, big"], "te": ["సన్నగా", "మధ్యస్థంగా", "వెడల్పుగా, పెద్దగా"], "hi": ["दुबली, पतली", "मध्यम", "चौड़ी, भारी"]}}, {"id": "weight", "pictures": ["/images/prakriti/v1/q2a.jpg", "/images/prakriti/v1/q2b.jpg", "/images/prakriti/v1/q2c.jpg"], "text": {"en": "How is your weight?", "te": "మీ బరువు ఎలా ఉంటుంది?", "hi": "आपका वज़न कैसा रहता है?"}, "options": {"en": ["Thin. Hard to gain", "Goes up and down", "Heavy. Hard to lose"], "te": ["సన్నం. బరువు పెరగడం కష్టం", "పెరుగుతుంది, తగ్గుతుంది", "ఎక్కువ బరువు. తగ్గడం కష్టం"], "hi": ["दुबला। वज़न मुश्किल से बढ़ता है", "घटता-बढ़ता है", "भारी। घटाना मुश्किल"]}}, {"id": "skin", "pictures": ["/images/prakriti/v1/q3a.jpg", "/images/prakriti/v1/q3b.jpg", "/images/prakriti/v1/q3c.jpg"], "text": {"en": "How is your skin?", "te": "మీ చర్మం ఎలా ఉంటుంది?", "hi": "आपकी त्वचा कैसी है?"}, "options": {"en": ["Dry", "Oily, pimples", "Soft and thick"], "te": ["పొడిగా", "జిడ్డుగా, మొటిమలు", "మెత్తగా, మందంగా"], "hi": ["रूखी", "तैलीय, मुँहासे", "मुलायम और मोटी"]}}, {"id": "hair", "pictures": ["/images/prakriti/v1/q4a.jpg", "/images/prakriti/v1/q4b.jpg", "/images/prakriti/v1/q4c.jpg"], "text": {"en": "How is your hair?", "te": "మీ జుట్టు ఎలా ఉంటుంది?", "hi": "आपके बाल कैसे हैं?"}, "options": {"en": ["Dry, rough, falls", "Thin, turns grey early", "Thick and shiny"], "te": ["పొడి, గరుకు, రాలుతుంది", "పలుచన, త్వరగా తెల్లబడుతుంది", "ఒత్తుగా, మెరుస్తూ"], "hi": ["रूखे, खुरदरे, झड़ते हैं", "पतले, जल्दी सफ़ेद", "घने और चमकदार"]}}, {"id": "eyes", "pictures": ["/images/prakriti/v1/q5a.jpg", "/images/prakriti/v1/q5b.jpg", "/images/prakriti/v1/q5c.jpg"], "text": {"en": "How are your eyes?", "te": "మీ కళ్ళు ఎలా ఉంటాయి?", "hi": "आपकी आँखें कैसी हैं?"}, "options": {"en": ["Small, dry", "Sharp", "Big, thick lashes"], "te": ["చిన్నవి, పొడిగా", "తీక్షణంగా", "పెద్దవి, ఒత్తు రెప్పలు"], "hi": ["छोटी, सूखी", "तेज़", "बड़ी, घनी पलकें"]}}, {"id": "sweat", "pictures": ["/images/prakriti/v1/q6a.jpg", "/images/prakriti/v1/q6b.jpg", "/images/prakriti/v1/q6c.jpg"], "text": {"en": "When you walk or work hard, how much do you sweat?", "te": "నడిచినప్పుడు లేదా కష్టపడినప్పుడు ఎంత చెమట పడుతుంది?", "hi": "चलने या मेहनत करने पर कितना पसीना आता है?"}, "options": {"en": ["Very little", "Very much, with smell", "Some, in humid weather"], "te": ["చాలా తక్కువ", "చాలా ఎక్కువ, వాసనతో", "కొంచెం, ఉక్కగా ఉన్నప్పుడు"], "hi": ["बहुत कम", "बहुत ज़्यादा, बदबू के साथ", "थोड़ा, उमस में"]}}, {"id": "heat-and-cold", "pictures": ["/images/prakriti/v1/q7a.jpg", "/images/prakriti/v1/q7b.jpg", "/images/prakriti/v1/q7c.jpg"], "text": {"en": "How do you feel in heat and cold?", "te": "వేడి, చలి మీకు ఎలా అనిపిస్తాయి?", "hi": "गर्मी और ठंड में आपको कैसा लगता है?"}, "options": {"en": ["I feel cold", "I feel hot", "I am mostly comfortable"], "te": ["నాకు చలిగా ఉంటుంది", "నాకు వేడిగా ఉంటుంది", "ఎక్కువగా హాయిగానే ఉంటుంది"], "hi": ["मुझे ठंड लगती है", "मुझे गर्मी लगती है", "ज़्यादातर आराम रहता है"]}}, {"id": "hunger", "pictures": ["/images/prakriti/v1/q8a.jpg", "/images/prakriti/v1/q8b.jpg", "/images/prakriti/v1/q8c.jpg"], "text": {"en": "How is your hunger?", "te": "మీ ఆకలి ఎలా ఉంటుంది?", "hi": "आपकी भूख कैसी है?"}, "options": {"en": ["Changes every day", "Very hungry, often", "Little. Can skip meals"], "te": ["రోజుకో రకంగా", "చాలా ఆకలి, తరచూ", "తక్కువ. భోజనం మానగలను"], "hi": ["रोज़ बदलती है", "तेज़ भूख, बार-बार", "कम। खाना टाल सकते हैं"]}}, {"id": "digestion", "pictures": ["/images/prakriti/v1/q9a.jpg", "/images/prakriti/v1/q9b.jpg", "/images/prakriti/v1/q9c.jpg"], "text": {"en": "How is your digestion?", "te": "మీ జీర్ణశక్తి ఎలా ఉంటుంది?", "hi": "आपका पाचन कैसा है?"}, "options": {"en": ["Gas, hard stool", "Hungry again soon", "Slow, feel heavy"], "te": ["గ్యాస్, మలబద్ధకం", "త్వరగా మళ్ళీ ఆకలి", "నెమ్మది, కడుపు బరువుగా"], "hi": ["गैस, कब्ज़", "जल्दी फिर भूख", "धीमा, पेट भारी"]}}, {"id": "thirst", "pictures": ["/images/prakriti/v1/q10a.jpg", "/images/prakriti/v1/q10b.jpg", "/images/prakriti/v1/q10c.jpg"], "text": {"en": "How thirsty do you get?", "te": "మీకు దాహం ఎలా ఉంటుంది?", "hi": "आपको प्यास कैसी लगती है?"}, "options": {"en": ["Changes: sometimes forget", "Very thirsty, often", "Not very thirsty"], "te": ["మారుతుంది: ఒక్కోసారి మర్చిపోతాను", "చాలా దాహం, తరచూ", "పెద్దగా దాహం ఉండదు"], "hi": ["बदलती है: कभी भूल जाते हैं", "बहुत प्यास, बार-बार", "ज़्यादा प्यास नहीं"]}}, {"id": "eating-speed", "pictures": ["/images/prakriti/v1/q11a.jpg", "/images/prakriti/v1/q11b.jpg", "/images/prakriti/v1/q11c.jpg"], "text": {"en": "How fast do you eat?", "te": "మీరు ఎంత వేగంగా తింటారు?", "hi": "आप कितनी जल्दी खाते हैं?"}, "options": {"en": ["Very fast", "Steady, enjoy food", "Slowly"], "te": ["చాలా వేగంగా", "మామూలుగా, ఆస్వాదిస్తూ", "నెమ్మదిగా"], "hi": ["बहुत जल्दी", "सामान्य, स्वाद लेकर", "धीरे-धीरे"]}}, {"id": "sleep", "pictures": ["/images/prakriti/v1/q12a.jpg", "/images/prakriti/v1/q12b.jpg", "/images/prakriti/v1/q12c.jpg"], "text": {"en": "How do you sleep?", "te": "మీ నిద్ర ఎలా ఉంటుంది?", "hi": "आपकी नींद कैसी है?"}, "options": {"en": ["Light. Wake easily", "Good. Wake fresh", "Very deep. Hard to wake"], "te": ["తేలిక నిద్ర. త్వరగా లేస్తాను", "మంచి నిద్ర. ఉత్సాహంగా లేస్తాను", "గాఢ నిద్ర. లేవడం కష్టం"], "hi": ["हल्की। जल्दी खुल जाती है", "अच्छी। ताज़ा उठते हैं", "बहुत गहरी। उठना मुश्किल"]}}, {"id": "learning", "pictures": ["/images/prakriti/v1/q13a.jpg", "/images/prakriti/v1/q13b.jpg", "/images/prakriti/v1/q13c.jpg"], "text": {"en": "How do you learn new things?", "te": "కొత్త విషయాలు ఎలా నేర్చుకుంటారు?", "hi": "आप नई बातें कैसे सीखते हैं?"}, "options": {"en": ["Learn fast, forget fast", "Learn fast, remember when needed", "Learn slowly, remember long"], "te": ["త్వరగా నేర్చి, త్వరగా మరుస్తాను", "త్వరగా నేర్చి, కావాలంటే గుర్తొస్తుంది", "నెమ్మదిగా నేర్చి, బాగా గుర్తుంటుంది"], "hi": ["जल्दी सीखते, जल्दी भूलते", "जल्दी सीखते, ज़रूरत पर याद आता है", "धीरे सीखते, लंबे समय तक याद"]}}, {"id": "attention", "pictures": ["/images/prakriti/v1/q14a.jpg", "/images/prakriti/v1/q14b.jpg", "/images/prakriti/v1/q14c.jpg"], "text": {"en": "How do you pay attention?", "te": "పని మీద మీ ధ్యాస ఎలా ఉంటుంది?", "hi": "काम में आपका ध्यान कैसा रहता है?"}, "options": {"en": ["Mind jumps around", "Sharp. Angry if disturbed", "Slow to start, then long"], "te": ["మనసు అటూ ఇటూ పోతుంది", "గట్టి ధ్యాస. అడ్డు వస్తే కోపం", "మొదలు నెమ్మది, తర్వాత చాలాసేపు"], "hi": ["मन इधर-उधर भागता है", "तेज़ ध्यान। टोकने पर गुस्सा", "धीमी शुरुआत, फिर देर तक"]}}, {"id": "work-style", "pictures": ["/images/prakriti/v1/q15a.jpg", "/images/prakriti/v1/q15b.jpg", "/images/prakriti/v1/q15c.jpg"], "text": {"en": "How do you work?", "te": "మీరు పని ఎలా చేస్తారు?", "hi": "आप काम कैसे करते हैं?"}, "options": {"en": ["Many things at once", "I want to win and lead", "Same steady work"], "te": ["ఒకేసారి చాలా పనులు", "గెలవాలి, ముందుండాలి", "ఒకే పని, నిలకడగా"], "hi": ["एक साथ कई काम", "जीतना और आगे रहना", "एक ही काम, टिककर"]}}, {"id": "changing-decisions", "pictures": ["/images/prakriti/v1/q16a.jpg", "/images/prakriti/v1/q16b.jpg", "/images/prakriti/v1/q16c.jpg"], "text": {"en": "After you decide, do you change your mind?", "te": "ఒకసారి నిర్ణయం తీసుకున్నాక మనసు మార్చుకుంటారా?", "hi": "फ़ैसला लेने के बाद क्या आप मन बदलते हैं?"}, "options": {"en": ["Often", "No. I decide fast", "No. I decide slowly"], "te": ["తరచూ మారుస్తాను", "మార్చను. త్వరగా నిర్ణయిస్తాను", "మార్చను. నెమ్మదిగా నిర్ణయిస్తాను"], "hi": ["अक्सर", "नहीं। जल्दी फ़ैसला लेते हैं", "नहीं। सोच-समझकर धीरे लेते हैं"]}}, {"id": "group-talk", "pictures": ["/images/prakriti/v1/q17a.jpg", "/images/prakriti/v1/q17b.jpg", "/images/prakriti/v1/q17c.jpg"], "text": {"en": "When people are talking in a group, what do you do?", "te": "అందరూ కలిసి మాట్లాడేటప్పుడు మీరు ఏం చేస్తారు?", "hi": "लोगों के बीच बातचीत में आप क्या करते हैं?"}, "options": {"en": ["Talk fast", "Speak firmly, lead", "Mostly listen"], "te": ["వేగంగా మాట్లాడతాను", "గట్టిగా చెప్పి, దారి చూపుతాను", "ఎక్కువగా వింటాను"], "hi": ["तेज़ बोलते हैं", "पक्के से बोलते, राह दिखाते", "ज़्यादातर सुनते हैं"]}}, {"id": "common-feeling", "pictures": ["/images/prakriti/v1/q18a.jpg", "/images/prakriti/v1/q18b.jpg", "/images/prakriti/v1/q18c.jpg"], "text": {"en": "Which feeling comes most often?", "te": "మీకు ఎక్కువగా కలిగే భావం ఏది?", "hi": "कौन-सा भाव सबसे ज़्यादा आता है?"}, "options": {"en": ["Worry, fear", "Anger", "Sadness"], "te": ["ఆందోళన, భయం", "కోపం", "బాధ, దిగులు"], "hi": ["चिंता, डर", "गुस्सा", "उदासी"]}}, {"id": "after-quarrel", "pictures": ["/images/prakriti/v1/q19a.jpg", "/images/prakriti/v1/q19b.jpg", "/images/prakriti/v1/q19c.jpg"], "text": {"en": "After a quarrel, what happens?", "te": "గొడవ తర్వాత ఏమవుతుంది?", "hi": "झगड़े के बाद क्या होता है?"}, "options": {"en": ["Make up quickly", "Angry for a while, then make up", "Hard to make up"], "te": ["త్వరగా కలిసిపోతాను", "కొంతసేపు కోపం, తర్వాత కలుస్తాను", "మళ్ళీ కలవడం కష్టం"], "hi": ["जल्दी मान जाते हैं", "कुछ देर गुस्सा, फिर सुलह", "सुलह करना मुश्किल"]}}]};
   var LOCALES = ["en-IN", "te-IN", "hi-IN"];
   var ALIAS = { en: "en-IN", te: "te-IN", hi: "hi-IN" };
@@ -102,9 +102,9 @@
   function freshState() {
     var doc = normalizedDocument();
     var v1 = makeVersion(1, "PUBLISHED", null, doc, 1);
-    var d1 = sampleDoctor("Anjali", "Rao", "anjali.rao@example.com", "+919000000001", "IN_VERIFICATION", "500", ["Panchakarma", "Kayachikitsa"], 2018, "AP-12345");
-    var d2 = sampleDoctor("Suresh", "Kumar", "suresh.kumar@example.com", "+919000000002", "IN_VERIFICATION", "400", ["Kayachikitsa"], 2015, "TS-67890");
-    var d3 = sampleDoctor("Meera", "Iyer", "meera.iyer@example.com", "+919000000003", "VERIFIED", "600", ["Shalakya"], 2012, "KA-24680");
+    var d1 = sampleDoctor("Anjali", "Rao", "anjali.rao@example.com", "+919000000001", "VERIFIED", "500", ["Panchakarma", "Kayachikitsa"], 2018, "AP-12345");
+    var d2 = sampleDoctor("Suresh", "Kumar", "suresh.kumar@example.com", "+919000000002", "VERIFIED", "400", ["Kayachikitsa"], 2015, "TS-67890");
+    var d3 = sampleDoctor("Meera", "Iyer", "meera.iyer@example.com", "+919000000003", "IN_VERIFICATION", "600", ["Shalakya"], 2012, "KA-24680");
     return {
       users: {}, profiles: {}, documents: {}, files: {}, photos: {},
       sessionUserId: null, challenges: {}, attempts: {},
@@ -151,12 +151,18 @@
     };
   }
   function profileView(user) {
+    var sample = state.doctors.filter(function (d) { return d.user.id === user.id; })[0];
+    if (sample) return Object.assign({}, user, sample.profile);
     var p = state.profiles[user.id] || (state.profiles[user.id] = emptyProfile(user));
     var view = Object.assign({}, user, p);
     if (user.role !== "DOCTOR") { delete view.verification_status; }
     return view;
   }
   function signInUser(kind, recipient, intent) {
+    if (kind === "phone") {
+      var sample = state.doctors.filter(function (d) { return d.user.phone_number === recipient; })[0];
+      if (sample) { state.sessionUserId = sample.user.id; save(); return sample.user; }
+    }
     var key = kind + ":" + recipient;
     var id = null;
     Object.keys(state.users).forEach(function (k) { if (state.users[k]._key === key) id = k; });
@@ -182,7 +188,7 @@
     var c = Object.assign({}, u); delete c._key; return c;
   }
   function authResult(user, intent, extra) {
-    var target = user.role === "ADMIN" ? "/admin/doctors" : user.is_registered ? "/profile" : "/registration";
+    var target = user.role === "ADMIN" ? "/desk" : user.role === "DOCTOR" ? (user.is_registered ? "/doctor" : "/registration") : "/camp";
     return Object.assign({ outcome: "authenticated", message: "Verified successfully.",
       intent: intent, user: publicUser(user), redirect_to: target }, extra || {});
   }
@@ -229,13 +235,17 @@
     }
     var register = body.action === "REGISTER";
     if (register) {
-      var req = [
+      var doctor = user.role === "DOCTOR";
+      var req = doctor ? [
         ["First name", p.first_name], ["Last name", p.last_name], ["Email", p.email],
         ["Phone number", p.phone_number], ["Languages", p.languages.length], ["Address", p.addresses.length],
+      ] : [
+        ["Name", p.first_name], ["Phone number", p.phone_number || p.email],
+        ["Languages", p.languages.length], ["Village or town", p.addresses.length],
       ];
       p.addresses.forEach(function (a, i) {
         req.push(["Address " + (i + 1) + ": address line 1", a.address_line_1]);
-        req.push(["Address " + (i + 1) + ": pincode", a.pincode]);
+        if (doctor) req.push(["Address " + (i + 1) + ": pincode", a.pincode]);
       });
       if (user.role === "DOCTOR") {
         req.push(["Photo", p.photo_id], ["Qualifications", p.qualifications.length],
