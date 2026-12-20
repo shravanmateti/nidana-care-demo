@@ -8,7 +8,7 @@ and everything a tester types is kept only in their own browser.
 Link: https://shravanmateti.github.io/nidana-care-demo/app/
 
 Test sign-ins (any six digits work as the code):
-- Patient: any phone number on the home page
+- Patient: Gmail button, or choose a country code (India +91 by default) and enter any phone number on the home page
 - Doctors: tap "Doctor or camp helper? Log in here", choose "I am a doctor"
   - Dr. Anjali Rao (Table 1): 9000000001
   - Dr. Suresh Kumar (Table 2): 9000000002
