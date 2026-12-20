@@ -484,6 +484,16 @@
     }
 
     /* admin: doctor review */
+    /* Verified doctors, so a doctor can add colleagues to a camp. Only VERIFIED doctors are listed. */
+    if (method === "GET" && path === "/doctors/verified") {
+      requireUser("DOCTOR");
+      return allDoctors().filter(function (d) { return d.profile && d.profile.verification_status === "VERIFIED"; })
+        .map(function (d) { return {
+          id: d.user.id, first_name: d.user.first_name, last_name: d.user.last_name,
+          phone_number: d.user.phone_number, languages: d.profile.languages || [],
+          specializations: d.profile.specializations || [], registration_year: d.profile.registration_year || null,
+          city: ((d.profile.addresses || [])[0] || {}).city || "" }; });
+    }
     if (method === "GET" && path === "/admin/doctors") {
       requireUser("ADMIN");
       return allDoctors().filter(function (d) { return !query.status || d.profile.verification_status === query.status; })
