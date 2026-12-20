@@ -404,6 +404,30 @@
       var extra = ch.kind === "phone" ? { phone_number: ch.recipient } : { email: ch.recipient };
       return authResult(u, ch.intent, extra);
     }
+    // Change the signed-in phone number: start sends a code to the NEW number, verify swaps it in.
+    if (method === "POST" && path === "/me/phone/start") {
+      user = requireUser(); body = await readBody();
+      var newPhone = normalizePhone(body.phone_number || "");
+      if (newPhone === user.phone_number) fail(422, "same_phone", "This is already your number.");
+      var taken = Object.keys(state.users).some(function (k) {
+        return k !== user.id && state.users[k].phone_number === newPhone; });
+      if (taken) fail(409, "phone_taken", "This number is used by another account.");
+      var pcid = uuid();
+      state.challenges[pcid] = { kind: "change-phone", recipient: newPhone, userId: user.id };
+      save();
+      return { challenge_id: pcid, expires_in: 600, resend_after: 20, message: "Code sent." };
+    }
+    if (method === "POST" && path === "/me/phone/verify") {
+      user = requireUser(); body = await readBody();
+      var pch = state.challenges[body.challenge_id];
+      if (!pch || pch.kind !== "change-phone" || pch.userId !== user.id) fail(400, "invalid_code", "That code is not valid. Request a new code.");
+      if (!/^[0-9]{6}$/.test(String(body.code || ""))) fail(400, "invalid_code", "Enter the six-digit code.");
+      user.phone_number = pch.recipient; user.phone_verified = true;
+      user._key = "phone:" + pch.recipient; user.last_modified_date = now();
+      if (state.profiles[user.id]) state.profiles[user.id].phone_number = pch.recipient;
+      delete state.challenges[body.challenge_id]; save();
+      return publicUser(user);
+    }
     if (method === "POST" && path === "/auth/google/handoff") {
       var pending = state.googlePending || "CLIENT";
       var gu = signInUser("email", "demo.google.user@example.com", pending);
