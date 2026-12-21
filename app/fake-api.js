@@ -574,6 +574,12 @@
       state.templates.active = pv.id; save(); return pv;
     }
 
+    /* doctor: the body questions, to ask a patient who skipped them */
+    if (method === "GET" && path === "/doctor/prakriti/template") {
+      requireUser("DOCTOR");
+      return activeVersion();
+    }
+
     /* patient: prakriti */
     if (method === "GET" && path === "/me/prakriti") {
       user = registeredPatient();
