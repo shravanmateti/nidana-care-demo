@@ -70,7 +70,7 @@
   }
 
   /* ---------- sample doctors waiting for the admin ---------- */
-  function sampleDoctor(first, last, email, phone, status, fee, spec, year, regno, groups, areas) {
+  function sampleDoctor(first, last, email, phone, status, fee, spec, year, regno, groups, areas, expiry) {
     var id = uuid();
     var docId = uuid();
     return {
@@ -86,7 +86,7 @@
         major_complaint: "", previous_assessments_treatments: "",
         qualifications: [{ id: uuid(), qualification: "BAMS", institution: "Government Ayurvedic College",
           year_of_completion: year - 6, document_id: docId }],
-        registration_year: year, registration_number: regno, specializations: spec,
+        registration_year: year, registration_number: regno, registration_expiry: expiry || null, specializations: spec,
         consultation_fee: fee, bio: "Sample doctor for the demo.",
         care_groups: groups || [], care_groups_all: false, care_areas: areas || [],
         has_draft: false, terms_consent: null,
@@ -103,9 +103,9 @@
   function freshState() {
     var doc = normalizedDocument();
     var v1 = makeVersion(1, "PUBLISHED", null, doc, 1);
-    var d1 = sampleDoctor("Anjali", "Rao", "anjali.rao@example.com", "+919000000001", "VERIFIED", "500", ["Panchakarma", "Kayachikitsa"], 2018, "AP-12345", [1, 2, 8, 9], ["stomach", "urine"]);
-    var d2 = sampleDoctor("Suresh", "Kumar", "suresh.kumar@example.com", "+919000000002", "VERIFIED", "400", ["Kayachikitsa"], 2015, "TS-67890", [4, 5, 6, 7], ["skin", "men"]);
-    var d3 = sampleDoctor("Meera", "Iyer", "meera.iyer@example.com", "+919000000003", "IN_VERIFICATION", "600", ["Shalakya"], 2012, "KA-24680");
+    var d1 = sampleDoctor("Anjali", "Rao", "anjali.rao@example.com", "+919000000001", "VERIFIED", "500", ["Panchakarma", "Kayachikitsa"], 2018, "AP-12345", [1, 2, 8, 9], ["stomach", "urine"], "2029-03-31");
+    var d2 = sampleDoctor("Suresh", "Kumar", "suresh.kumar@example.com", "+919000000002", "VERIFIED", "500", ["Kayachikitsa"], 2015, "TS-67890", [4, 5, 6, 7], ["skin", "men"], "2028-06-30");
+    var d3 = sampleDoctor("Meera", "Iyer", "meera.iyer@example.com", "+919000000003", "IN_VERIFICATION", "600", ["Shalakya"], 2012, "KA-24680", [2, 3], ["urine", "women"], "2027-12-31");
     return {
       users: {}, profiles: {}, documents: {}, files: {}, photos: {},
       sessionUserId: null, challenges: {}, attempts: {},
@@ -145,7 +145,7 @@
     return {
       photo_id: null, languages: [], addresses: [], major_complaint: "",
       previous_assessments_treatments: "", qualifications: [], registration_year: null,
-      registration_number: "", specializations: [], consultation_fee: null, bio: "",
+      registration_number: "", registration_expiry: null, specializations: [], consultation_fee: null, bio: "",
       care_groups: [], care_groups_all: false, care_areas: [],
       has_draft: false, terms_consent: null,
       verification_status: user.role === "DOCTOR" ? "IN_VERIFICATION" : undefined,
@@ -215,7 +215,7 @@
     if (user.role === "ADMIN") fail(403, "role_not_allowed", "Administrator profiles cannot be registered here.");
     var fields = ["photo_id","first_name","last_name","email","phone_number","languages","addresses",
       "major_complaint","previous_assessments_treatments","qualifications","registration_year",
-      "registration_number","specializations","consultation_fee","bio","care_groups","care_groups_all","care_areas"];
+      "registration_number","registration_expiry","specializations","consultation_fee","bio","care_groups","care_groups_all","care_areas"];
     var p = {};
     fields.forEach(function (f) { p[f] = body[f]; });
     p.first_name = (p.first_name || "").trim(); p.last_name = (p.last_name || "").trim();
@@ -236,6 +236,7 @@
     var AREAS = ["pain","stomach","urine","skin","sleep","sugar","bp","women","men","breath","hair","other"];
     p.care_areas = (p.care_areas || []).filter(function (a, i, list) { return AREAS.indexOf(a) >= 0 && list.indexOf(a) === i; });
     if (user.role !== "DOCTOR") { p.care_groups = []; p.care_groups_all = false; p.care_areas = []; }
+    p.registration_expiry = p.registration_expiry || null;
     if (user.role === "PATIENT") {
       if (p.qualifications.length || p.registration_number || p.registration_year || p.specializations.length ||
           (p.consultation_fee !== null && p.consultation_fee !== "" && p.consultation_fee !== undefined && p.consultation_fee !== 0) || p.bio)
@@ -260,6 +261,7 @@
         var isSample = state.doctors.some(function (d) { return d.user.id === user.id; });
         req.push(["Photo", p.photo_id || isSample], ["Qualifications", p.qualifications.length],
           ["Registration year", p.registration_year], ["Registration number", p.registration_number],
+          ["Registration expiry date", p.registration_expiry],
           ["Specializations", p.specializations.length],
           ["Care areas you treat", p.care_groups_all || p.care_areas.length || p.care_groups.length],
           ["Consultation fee", p.consultation_fee !== null && p.consultation_fee !== "" && p.consultation_fee !== undefined]);
@@ -465,8 +467,10 @@
 
     if (method === "GET" && path === "/me/documents") {
       user = requireUser("DOCTOR");
-      return Object.keys(state.documents).map(function (k) { return state.documents[k]; })
-        .filter(function (d) { return d.doctor_id === user.id; });
+      // Sample doctors keep their certificate with the sample; list it too, so their profile can be saved.
+      var own = state.doctors.filter(function (d) { return d.user.id === user.id; })[0];
+      return (own ? own.documents : []).concat(Object.keys(state.documents).map(function (k) { return state.documents[k]; })
+        .filter(function (d) { return d.doctor_id === user.id; }));
     }
     if (method === "POST" && path === "/me/documents") {
       user = requireUser("DOCTOR");
