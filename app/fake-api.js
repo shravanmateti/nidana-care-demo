@@ -24,7 +24,7 @@
   };
 
   if (/[?&]reset=1/.test(location.search)) {
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { localStorage.removeItem(KEY); localStorage.removeItem("vv-doctor-groups-v1"); } catch (e) {}
     try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
   }
 
@@ -70,7 +70,7 @@
   }
 
   /* ---------- sample doctors waiting for the admin ---------- */
-  function sampleDoctor(first, last, email, phone, status, fee, spec, year, regno) {
+  function sampleDoctor(first, last, email, phone, status, fee, spec, year, regno, groups) {
     var id = uuid();
     var docId = uuid();
     return {
@@ -88,6 +88,7 @@
           year_of_completion: year - 6, document_id: docId }],
         registration_year: year, registration_number: regno, specializations: spec,
         consultation_fee: fee, bio: "Sample doctor for the demo.",
+        care_groups: groups || [], care_groups_all: false,
         has_draft: false, terms_consent: null,
         verification_status: status, verified_date: status === "VERIFIED" ? now() : null,
         verified_by: null, verification_note: "",
@@ -102,8 +103,8 @@
   function freshState() {
     var doc = normalizedDocument();
     var v1 = makeVersion(1, "PUBLISHED", null, doc, 1);
-    var d1 = sampleDoctor("Anjali", "Rao", "anjali.rao@example.com", "+919000000001", "VERIFIED", "500", ["Panchakarma", "Kayachikitsa"], 2018, "AP-12345");
-    var d2 = sampleDoctor("Suresh", "Kumar", "suresh.kumar@example.com", "+919000000002", "VERIFIED", "400", ["Kayachikitsa"], 2015, "TS-67890");
+    var d1 = sampleDoctor("Anjali", "Rao", "anjali.rao@example.com", "+919000000001", "VERIFIED", "500", ["Panchakarma", "Kayachikitsa"], 2018, "AP-12345", [1, 2, 8, 9]);
+    var d2 = sampleDoctor("Suresh", "Kumar", "suresh.kumar@example.com", "+919000000002", "VERIFIED", "400", ["Kayachikitsa"], 2015, "TS-67890", [4, 5, 6, 7]);
     var d3 = sampleDoctor("Meera", "Iyer", "meera.iyer@example.com", "+919000000003", "IN_VERIFICATION", "600", ["Shalakya"], 2012, "KA-24680");
     return {
       users: {}, profiles: {}, documents: {}, files: {}, photos: {},
@@ -145,6 +146,7 @@
       photo_id: null, languages: [], addresses: [], major_complaint: "",
       previous_assessments_treatments: "", qualifications: [], registration_year: null,
       registration_number: "", specializations: [], consultation_fee: null, bio: "",
+      care_groups: [], care_groups_all: false,
       has_draft: false, terms_consent: null,
       verification_status: user.role === "DOCTOR" ? "IN_VERIFICATION" : undefined,
       verified_date: null, verified_by: null, verification_note: "",
@@ -213,7 +215,7 @@
     if (user.role === "ADMIN") fail(403, "role_not_allowed", "Administrator profiles cannot be registered here.");
     var fields = ["photo_id","first_name","last_name","email","phone_number","languages","addresses",
       "major_complaint","previous_assessments_treatments","qualifications","registration_year",
-      "registration_number","specializations","consultation_fee","bio"];
+      "registration_number","specializations","consultation_fee","bio","care_groups","care_groups_all"];
     var p = {};
     fields.forEach(function (f) { p[f] = body[f]; });
     p.first_name = (p.first_name || "").trim(); p.last_name = (p.last_name || "").trim();
@@ -228,6 +230,10 @@
     });
     p.languages = p.languages || []; p.addresses = p.addresses || [];
     p.qualifications = p.qualifications || []; p.specializations = p.specializations || [];
+    p.care_groups = (p.care_groups || []).map(Number).filter(function (n) { return n >= 1 && n <= 48; });
+    p.care_groups = p.care_groups.filter(function (n, i) { return p.care_groups.indexOf(n) === i; });
+    p.care_groups_all = !!p.care_groups_all;
+    if (user.role !== "DOCTOR") { p.care_groups = []; p.care_groups_all = false; }
     if (user.role === "PATIENT") {
       if (p.qualifications.length || p.registration_number || p.registration_year || p.specializations.length ||
           (p.consultation_fee !== null && p.consultation_fee !== "" && p.consultation_fee !== undefined && p.consultation_fee !== 0) || p.bio)
@@ -248,9 +254,12 @@
         if (doctor) req.push(["Address " + (i + 1) + ": pincode", a.pincode]);
       });
       if (user.role === "DOCTOR") {
-        req.push(["Photo", p.photo_id], ["Qualifications", p.qualifications.length],
+        // The demo's sample doctors have no photo, so they may save changes without one.
+        var isSample = state.doctors.some(function (d) { return d.user.id === user.id; });
+        req.push(["Photo", p.photo_id || isSample], ["Qualifications", p.qualifications.length],
           ["Registration year", p.registration_year], ["Registration number", p.registration_number],
           ["Specializations", p.specializations.length],
+          ["Disease groups you treat", p.care_groups_all || p.care_groups.length],
           ["Consultation fee", p.consultation_fee !== null && p.consultation_fee !== "" && p.consultation_fee !== undefined]);
         p.qualifications.forEach(function (q, i) {
           [["qualification", "qualification"], ["institution", "institution"],
@@ -266,7 +275,9 @@
       if (tc.version !== TERMS.version || tc.content_hash !== TERMS.content_hash)
         fail(409, "terms_changed", "Terms and Conditions changed. Refresh and review them before registering.");
     }
-    var prev = state.profiles[user.id] || emptyProfile(user);
+    // Sample doctors keep their profile with the sample, so their saved changes show again.
+    var sampleDoc = state.doctors.filter(function (d) { return d.user.id === user.id; })[0];
+    var prev = sampleDoc ? sampleDoc.profile : state.profiles[user.id] || emptyProfile(user);
     var next = Object.assign({}, prev, p);
     if (register) {
       next.has_draft = false;
@@ -280,7 +291,15 @@
     user.first_name = p.first_name; user.last_name = p.last_name;
     user.email = p.email; user.phone_number = p.phone_number;
     user.last_modified_date = now();
-    state.profiles[user.id] = next;
+    if (sampleDoc) sampleDoc.profile = next; else state.profiles[user.id] = next;
+    if (user.role === "DOCTOR" && user.phone_number) {
+      // The patient screens read this to show matching doctors first (by phone number).
+      try {
+        var chosen = JSON.parse(localStorage.getItem("vv-doctor-groups-v1") || "{}");
+        chosen[user.phone_number] = { all: next.care_groups_all, groups: next.care_groups };
+        localStorage.setItem("vv-doctor-groups-v1", JSON.stringify(chosen));
+      } catch (e) {}
+    }
     save();
     return profileView(user);
   }
@@ -664,5 +683,5 @@
     location.hash = "#/auth/complete";
   }, true);
 
-  window.vvDemoReset = function () { try { localStorage.removeItem(KEY); } catch (e) {} location.href = location.pathname; };
+  window.vvDemoReset = function () { try { localStorage.removeItem(KEY); localStorage.removeItem("vv-doctor-groups-v1"); } catch (e) {} location.href = location.pathname; };
 })();
