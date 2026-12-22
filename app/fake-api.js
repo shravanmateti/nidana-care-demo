@@ -250,10 +250,10 @@
         ["Phone number", p.phone_number], ["Languages", p.languages.length], ["Address", p.addresses.length],
       ] : [
         ["Name", p.first_name], ["Phone number", p.phone_number || p.email],
-        ["Languages", p.languages.length], ["Village or town", p.addresses.length],
+        ["Languages", p.languages.length], ["PIN code", p.addresses.length && p.addresses[0].pincode],
       ];
       p.addresses.forEach(function (a, i) {
-        req.push(["Address " + (i + 1) + ": address line 1", a.address_line_1]);
+        if (doctor) req.push(["Address " + (i + 1) + ": address line 1", a.address_line_1]);
         if (doctor) req.push(["Address " + (i + 1) + ": pincode", a.pincode]);
       });
       if (user.role === "DOCTOR") {
