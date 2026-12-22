@@ -250,7 +250,7 @@
         ["Phone number", p.phone_number], ["Languages", p.languages.length], ["Address", p.addresses.length],
       ] : [
         ["Name", p.first_name], ["Phone number", p.phone_number || p.email],
-        ["Languages", p.languages.length], ["PIN code", p.addresses.length && p.addresses[0].pincode],
+        ["Languages", p.languages.length],
       ];
       p.addresses.forEach(function (a, i) {
         if (doctor) req.push(["Address " + (i + 1) + ": address line 1", a.address_line_1]);
